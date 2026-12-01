@@ -767,8 +767,9 @@ function press(k){
 /* ============================================================
  *  畫面
  * ============================================================ */
+/* flagcdn 的 eu.svg 沒有 CORS 標頭，加 crossorigin 會載入失敗；其餘國旗用 CORS 以免離線快取被計為 opaque */
 function flagHTML(c){
-  return `<img src="https://flagcdn.com/${c.cc}.svg" alt="" crossorigin="anonymous" loading="lazy" decoding="async" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'flag-fb',textContent:'${c.code.slice(0,2)}'}))">`;
+  return `<img src="https://flagcdn.com/${c.cc}.svg" alt=""${c.cc==='eu'?'':' crossorigin="anonymous"'} loading="lazy" decoding="async" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'flag-fb',textContent:'${c.code.slice(0,2)}'}))">`;
 }
 function buildRows(){
   const list=$('#rows'); list.innerHTML='';
