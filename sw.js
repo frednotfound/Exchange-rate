@@ -5,9 +5,9 @@
  * - 匯率 API 與 data/*.json：不經過快取（網頁本身已有快取與備援機制）
  * 修改此檔或想強制更新快取時，把 VERSION 改一個數字即可。
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `fx-shell-${VERSION}`;
-const FLAGS = 'fx-flags';
+const FLAGS = 'fx-flags-cors';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('fx-shell-') && k !== SHELL).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== SHELL && k !== FLAGS).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -49,7 +49,7 @@ self.addEventListener('fetch', e => {
       const c = await caches.open(FLAGS);
       const hit = await c.match(req);
       if (hit) return hit;
-      try { const res = await fetch(req); if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }
+      try { const res = await fetch(req); if (res.ok) c.put(req, res.clone()); return res; }
       catch { return Response.error(); }
     })());
     return;

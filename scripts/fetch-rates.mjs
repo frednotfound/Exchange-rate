@@ -154,7 +154,6 @@ async function updateMidHistory(latest, latestRates) {
   const missing = [];
   for (let k = 1; k <= 100; k++) { const d = addDays(latest, -k); if (!days[d]) missing.push(d); }
   if (missing.length) log(`補齊中間價歷史 ${missing.length} 天`);
-  // 6 個並行
   let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (i < missing.length) {

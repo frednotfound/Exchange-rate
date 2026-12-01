@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://flagcdn.com">
+<link rel="preconnect" href="https://flagcdn.com" crossorigin>
 <script>
   /* 先套用主題，避免閃爍 */
   (function(){try{var t=JSON.parse(localStorage.getItem('fx.theme')||'"auto"');if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==='dark'?'#000000':'#f5f5f7';m.removeAttribute('media');});document.documentElement.dataset.density=JSON.parse(localStorage.getItem('fx.density')||'"roomy"');}catch(e){}})();
@@ -115,9 +115,9 @@ html[data-density="compact"]{--row-h:56px}
 .row:not(.dragging):not(.dir-left):not(.dir-right) .row-under{visibility:hidden}
 .row.armed .row-under{background:var(--accent);color:var(--on-accent)}
 .row-fg{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 18px;background:var(--app);
-  transition:transform .3s var(--ease),background .18s;touch-action:pan-y;will-change:transform}
+  transition:transform .3s var(--ease),background .18s;touch-action:pan-y}
 .row.active .row-fg{background:var(--row-hi)}
-.row.dragging .row-fg{transition:background .18s}
+.row.dragging .row-fg{transition:background .18s;will-change:transform}
 .row:focus-visible .row-fg{box-shadow:inset 0 0 0 2px var(--accent)}
 .flag{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:var(--key);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center}
 .flag img{width:100%;height:100%;object-fit:cover;display:block}
@@ -237,7 +237,7 @@ kbd{font-family:var(--num);font-size:11.5px;padding:2px 6px;border-radius:5px;ba
 .sheet-wrap.open .backdrop{opacity:1}
 .sheet-wrap.open .sheet{transform:none}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--text3);margin:8px auto 2px;flex:none}
-.sheet-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+.sheet-body{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
 #pickerWrap .sheet{height:86dvh}
 @media (min-width:760px){
   .sheet{left:50%;top:50%;bottom:auto;right:auto;width:min(540px,92vw);max-height:86vh;border-radius:22px;transform:translate(-50%,-47%) scale(.98);opacity:0;transition:transform .25s var(--ease),opacity .2s;padding-bottom:0}
@@ -384,7 +384,7 @@ kbd{font-family:var(--num);font-size:11.5px;padding:2px 6px;border-radius:5px;ba
   <div class="status" id="status">
     <span class="dot" id="statusDot"></span>
     <span id="statusText">載入匯率中…</span>
-    <button id="eqPill" hidden aria-label="結算算式"></button>
+    <button id="eqPill" hidden aria-label="結算算式">＝ 結算</button>
     <button class="icon-btn" id="refreshBtn" aria-label="重新整理匯率" title="重新整理匯率"></button>
   </div>
 
@@ -665,7 +665,7 @@ const S = {
   source: LS.get('fx.source','mid')==='bot'?'bot':'mid',
   botType: BOT_TYPES[LS.get('fx.botType','spotSell')] ? LS.get('fx.botType','spotSell') : 'spotSell',
   theme: ['auto','dark','light'].includes(LS.get('fx.theme','auto')) ? LS.get('fx.theme','auto') : 'auto',
-  mid: null, midStatus: 'loading',
+  mid: null, midStatus: 'loading', midTriedAt: 0,
   bot: null, botStatus: 'idle', botLiveAt: 0,
 };
 (function initData(){
@@ -725,9 +725,7 @@ function fmtExpr(e){
           .replace(/^-/,'−');
 }
 function numToExpr(v){
-  let s=String(parseFloat(v.toPrecision(12)));
-  if(/e/i.test(s)) s=v.toFixed(8).replace(/\.?0+$/,'');
-  return s==='0'?'0':s;
+  return parseFloat(v.toPrecision(12)).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20});
 }
 function settle(){
   if(!S.expr) return true;
@@ -770,7 +768,7 @@ function press(k){
  *  畫面
  * ============================================================ */
 function flagHTML(c){
-  return `<img src="https://flagcdn.com/${c.cc}.svg" alt="" loading="lazy" decoding="async" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'flag-fb',textContent:'${c.code.slice(0,2)}'}))">`;
+  return `<img src="https://flagcdn.com/${c.cc}.svg" alt="" crossorigin="anonymous" loading="lazy" decoding="async" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'flag-fb',textContent:'${c.code.slice(0,2)}'}))">`;
 }
 function buildRows(){
   const list=$('#rows'); list.innerHTML='';
@@ -825,9 +823,7 @@ function render(){
     el._amt.style.setProperty('--fs',fitSize(txt.length)+'px');
     el._tag.hidden=!info.tag; el._tag.textContent=info.tag;
   });
-  const pill=$('#eqPill');
-  pill.hidden=!(typed && hasOp(S.expr));
-  pill.textContent='＝ 結算';
+  $('#eqPill').hidden=!(typed && hasOp(S.expr));
   if(isOpen('detailWrap')) renderDetailInfo();
 }
 function focusRow(i){
@@ -958,7 +954,7 @@ function setMid(d){
 let midLoading=null;
 function loadMid(){
   if(midLoading) return midLoading;
-  S.midStatus='loading'; updateStatus();
+  S.midStatus='loading'; S.midTriedAt=Date.now(); updateStatus();
   return midLoading=(async()=>{
     // 同時向所有來源取價，排除明顯異常值後，採用「報價時間最新」的那一個
     const got=(await Promise.all(MID_PROVIDERS.map(async p=>{
@@ -1170,7 +1166,7 @@ function renderPicker(){
   html+=`<div class="pk-foot"><button class="link-btn" id="pkReset">恢復預設幣別組合</button></div>`;
   $('#pkList').innerHTML=html; pkKb=0; markKb();
 }
-function markKb(){ const it=$$('#pkList .pk-item'); it.forEach((b,i)=>b.classList.toggle('kb',i===pkKb && $('#pkSearch').value!=='')); }
+function markKb(){ const q=$('#pkSearch').value!==''; $$('#pkList .pk-item').forEach((b,i)=>b.classList.toggle('kb',q && i===pkKb)); }
 function chooseCurrency(code){
   const i=pkRow, old=S.rows[i];
   if(code===old){ closeSheet('pickerWrap'); return; }
@@ -1465,7 +1461,7 @@ if(!LS.get('fx.onboarded',false)) setTimeout(()=>{ if(document.querySelector('.s
 
 function autoRefresh(){
   const now=Date.now();
-  if(now-(S.mid.fetchedAt||0)>5*60e3) loadMid();
+  if(now-Math.max(S.mid.fetchedAt||0,S.midTriedAt)>5*60e3) loadMid();
   if(S.source==='bot' && now-S.botLiveAt>10*60e3) loadBot({live:true});
 }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') autoRefresh(); });
@@ -1475,7 +1471,6 @@ window.addEventListener('offline',()=>{ toast('目前離線，將使用上次的
 
 /* 加入主畫面（Home Screen Web App）：離線也能開啟 */
 const STANDALONE = navigator.standalone===true || matchMedia('(display-mode: standalone)').matches;
-document.documentElement.classList.toggle('standalone',STANDALONE);
 /* 偵測 iOS「網頁高度比螢幕短」的錯誤（WebKit bug 301994）：例如螢幕 874、網頁只有 812 */
 function detectIOSGap(){
   const portrait=innerHeight>=innerWidth;
