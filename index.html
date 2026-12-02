@@ -64,6 +64,9 @@ html[data-theme="light"]{
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html,body{height:100%;overflow:clip;background:var(--app);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{display:flex;justify-content:center}
+/* 換主題時暫時讓頁面可捲 1px，觸發 Safari 重新取色（見 retintSafari） */
+html.retint{overflow:auto}
+html.retint body{height:calc(100% + 1px)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg{display:block}
 [hidden]{display:none!important}
@@ -1366,9 +1369,17 @@ function applyTheme(){
   $('#themeBtn').title={auto:'外觀：跟隨系統',dark:'外觀：深色',light:'外觀：淺色'}[S.theme];
   if(isOpen('detailWrap')&&D.pts) drawChart($('#dChart'),D.pts);
 }
-mq.addEventListener&&mq.addEventListener('change',applyTheme);
+/* iOS 26 Safari 只在頁面捲動時重新取色上方狀態列與下方網址列；本頁本身不捲動，
+   所以換主題後讓頁面暫時捲 1px 再捲回，Safari 才會換成新的顏色（App 固定不動，看不出捲動） */
+function retintSafari(){
+  if(getComputedStyle($('#app')).position!=='fixed') return;
+  const de=document.documentElement;
+  de.classList.add('retint');
+  requestAnimationFrame(()=>{ scrollTo(0,1); setTimeout(()=>{ scrollTo(0,0); de.classList.remove('retint'); },150); });
+}
+mq.addEventListener&&mq.addEventListener('change',()=>{ applyTheme(); retintSafari(); });
 $('#themeBtn').addEventListener('click',()=>{
-  S.theme={auto:'dark',dark:'light',light:'auto'}[S.theme]; LS.set('fx.theme',S.theme); applyTheme();
+  S.theme={auto:'dark',dark:'light',light:'auto'}[S.theme]; LS.set('fx.theme',S.theme); applyTheme(); retintSafari();
   toast({auto:'外觀：跟隨系統',dark:'外觀：深色模式',light:'外觀：淺色模式'}[S.theme],1400);
 });
 
