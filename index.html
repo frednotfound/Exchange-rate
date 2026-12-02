@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<!-- 實心狀態列：iOS 26 的透明狀態列會讓主畫面 App 少算一條高度、留下不會變色的色塊（WebKit bug 301108） -->
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- 刻意不設 apple-mobile-web-app-status-bar-style、也不連結 manifest（與 PDF 工作台相同）：
+     iOS 26 的主畫面 App 在這樣的設定下，網頁會畫到狀態列與底部，深淺色切換時整頁一起變色。
+     設了 black-translucent／default 或 manifest 的顏色時，上下兩塊會停在 App 開啟時的顏色 -->
 <meta name="apple-mobile-web-app-title" content="匯率">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M18 24h26l-7-7M46 40H20l7 7' fill='none' stroke='%23ff9f0a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://flagcdn.com" crossorigin>
 <script>
