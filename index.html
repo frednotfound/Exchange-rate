@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW" data-theme="dark">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://flagcdn.com" crossorigin>
 <script>
-  /* 先套用主題，避免閃爍 */
-  (function(){try{var t=JSON.parse(localStorage.getItem('fx.theme')||'"auto"');if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=t==='dark'?'#000000':'#f5f5f7';m.removeAttribute('media');});document.documentElement.dataset.density=JSON.parse(localStorage.getItem('fx.density')||'"roomy"');}catch(e){}})();
+  /* 先套用列表間距，避免閃爍（深淺色完全跟隨 iPhone／電腦系統，由 CSS 處理） */
+  (function(){try{document.documentElement.dataset.density=JSON.parse(localStorage.getItem('fx.density')||'"roomy"');}catch(e){}})();
 </script>
 <style>
 /* Hallmark · checked: 2026-11-27 · genre: modern-minimal (inferred) · shape: app screen
@@ -37,7 +37,8 @@
   --shade-1:rgba(0,0,0,.07); --shade-2:rgba(0,0,0,.18); --shade-3:rgba(0,0,0,.25); --shade-4:rgba(0,0,0,.35);
   --scrim:rgba(0,0,0,.5);
 }
-html[data-theme="dark"]{
+/* 深淺色跟隨系統：iPhone 的狀態列與底部只會跟著系統外觀變，所以網頁也只跟系統，兩者才會一起變 */
+@media (prefers-color-scheme:dark){html{
   color-scheme:dark;
   --desk:#0b0b0c; --app:#000; --row-hi:#17171a; --under:#141416;
   --text:#f5f5f7; --text2:#8e8e93; --text3:#4d4d52; --line:rgba(255,255,255,.08);
@@ -47,8 +48,8 @@ html[data-theme="dark"]{
   --sheet:#111113; --card:#1c1c1e; --input:#232326; --tip:#2c2c2e;
   --good:#30d158; --warn:#ffd60a; --bad:#ff453a; --up:#ff6961; --down:#4cd964;
   --shadow:none; --frame-line:var(--line);
-}
-html[data-theme="light"]{
+}}
+@media (prefers-color-scheme:light){html{
   color-scheme:light;
   --desk:#e9e9ee; --app:#f5f5f7; --row-hi:#e6e6eb; --under:#dedee4;
   --text:#111113; --text2:#5e5e63; --text3:#b9b9bf; --line:rgba(0,0,0,.08);
@@ -58,13 +59,13 @@ html[data-theme="light"]{
   --sheet:#f5f5f7; --card:#ffffff; --input:#e6e6eb; --tip:#ffffff;
   --good:#1a9e4b; --warn:#c98a00; --bad:#d92d20; --up:#d92d20; --down:#15803d;
   --shadow:0 30px 80px var(--shade-2); --frame-line:transparent;
-}
+}}
 *{box-sizing:border-box;margin:0;padding:0}
 ::selection{background:var(--accent-soft)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html,body{height:100%;overflow:clip;background:var(--app);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{display:flex;justify-content:center}
-/* 換主題時暫時讓頁面可捲 1px，觸發 Safari 重新取色（見 retintSafari） */
+/* 系統切換深淺色時暫時讓頁面可捲 1px，觸發 Safari 重新取色（見 retintSafari） */
 html.retint{overflow:auto}
 html.retint body{height:calc(100% + 1px)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -175,7 +176,7 @@ html[data-density="compact"]{--row-h:56px}
 html.ios-gap .keypad{padding-bottom:10px}
 .key{height:clamp(40px,5.7dvh,56px);border-radius:14px;background:var(--key);font-family:var(--num);font-size:26px;font-weight:400;display:grid;place-items:center;
   transition:background .12s,transform .08s;touch-action:manipulation}
-html[data-theme="light"] .key{box-shadow:0 1px 0 var(--shade-1)}
+@media (prefers-color-scheme:light){.key{box-shadow:0 1px 0 var(--shade-1)}}
 .key.op{color:var(--accent-text);background:var(--key-hi);font-size:28px}
 .key.pressed{background:var(--key-press);transform:scale(.965)}
 .key svg{width:26px;height:26px}
@@ -362,7 +363,6 @@ kbd{font-family:var(--num);font-size:11.5px;padding:2px 6px;border-radius:5px;ba
       <button data-src="bot" aria-pressed="false">臺灣銀行牌告</button>
     </div>
     <button class="icon-btn" id="helpBtn" aria-label="使用說明" title="使用說明"></button>
-    <button class="icon-btn" id="themeBtn" aria-label="切換外觀"></button>
   </header>
   <div class="subbar" id="typeBar" hidden>
     <div class="seg small" id="typeSeg" role="group" aria-label="臺銀匯率種類">
@@ -589,9 +589,6 @@ const ICON = {
   back: sv('<path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m17 9-6 6"/><path d="m11 9 6 6"/>'),
   close: sv('<path d="M18 6 6 18M6 6l12 12"/>'),
   search: sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
-  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
-  moon: sv('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'),
-  auto: sv('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/>'),
   chev: sv('<path d="m6 9 6 6 6-6"/>'),
   ext: sv('<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
   check: sv('<path d="m5 12 5 5L20 7"/>'),
@@ -668,7 +665,6 @@ const S = {
   expr: '',                                   // '' = 灰色 1（預覽狀態）
   source: LS.get('fx.source','mid')==='bot'?'bot':'mid',
   botType: BOT_TYPES[LS.get('fx.botType','spotSell')] ? LS.get('fx.botType','spotSell') : 'spotSell',
-  theme: ['auto','dark','light'].includes(LS.get('fx.theme','auto')) ? LS.get('fx.theme','auto') : 'auto',
   mid: null, midStatus: 'loading', midTriedAt: 0,
   bot: null, botStatus: 'idle', botLiveAt: 0,
 };
@@ -1361,29 +1357,15 @@ $('#typeSeg').addEventListener('click',e=>{
   if(isOpen('detailWrap')){ syncDetailCtrls(); if(D.series==='bot') loadChart(); }
 });
 const mq=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){
-  const t=S.theme==='auto'?(mq.matches?'dark':'light'):S.theme;
-  document.documentElement.dataset.theme=t;
-  /* 換上一個新的 theme-color 標籤（而不只是改內容），iPhone 主畫面 App 的狀態列比較會跟著換色 */
-  $$('meta[name="theme-color"]').forEach(m=>m.remove());
-  document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color',content:t==='dark'?'#000000':'#f5f5f7'}));
-  $('#themeBtn').innerHTML=ICON[S.theme==='auto'?'auto':S.theme==='dark'?'moon':'sun'];
-  $('#themeBtn').title={auto:'外觀：跟隨系統',dark:'外觀：深色',light:'外觀：淺色'}[S.theme];
-  if(isOpen('detailWrap')&&D.pts) drawChart($('#dChart'),D.pts);
-}
 /* iOS 26 Safari 只在頁面捲動時重新取色上方狀態列與下方網址列；本頁本身不捲動，
-   所以換主題後讓頁面暫時捲 1px 再捲回，Safari 才會換成新的顏色（App 固定不動，看不出捲動） */
+   所以系統切換深淺色後讓頁面暫時捲 1px 再捲回，Safari 才會換成新的顏色（App 固定不動，看不出捲動） */
 function retintSafari(){
   if(getComputedStyle($('#app')).position!=='fixed') return;
   const de=document.documentElement;
   de.classList.add('retint');
   requestAnimationFrame(()=>{ scrollTo(0,1); setTimeout(()=>{ scrollTo(0,0); de.classList.remove('retint'); },150); });
 }
-mq.addEventListener&&mq.addEventListener('change',()=>{ applyTheme(); retintSafari(); });
-$('#themeBtn').addEventListener('click',()=>{
-  S.theme={auto:'dark',dark:'light',light:'auto'}[S.theme]; LS.set('fx.theme',S.theme); applyTheme(); retintSafari();
-  toast({auto:'外觀：跟隨系統',dark:'外觀：深色模式',light:'外觀：淺色模式'}[S.theme],1400);
-});
+mq.addEventListener&&mq.addEventListener('change',()=>{ if(isOpen('detailWrap')&&D.pts) drawChart($('#dChart'),D.pts); retintSafari(); });
 
 /* ============================================================
  *  計算機鍵盤（觸控 + 實體鍵盤）
@@ -1527,7 +1509,7 @@ function diagText(){
     `安全區域 上/右/下/左：${px(cs.paddingTop)} / ${px(cs.paddingRight)} / ${px(cs.paddingBottom)} / ${px(cs.paddingLeft)}`,
     `螢幕與可用高度差：${screen.height-innerHeight}`,
     `devicePixelRatio：${devicePixelRatio}`,
-    `外觀：${document.documentElement.dataset.theme}（設定 ${S.theme}）`,
+    `外觀：${mq.matches?'深色':'淺色'}（跟隨系統）`,
   ].join('\n');
 }
 $('#diagBtn').addEventListener('click',()=>{ const d=$('#diag'); d.hidden=!d.hidden; if(!d.hidden){ d.textContent=diagText(); setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:'smooth'}),30); } });
@@ -1542,7 +1524,7 @@ function applyDensity(d){
 $('#densitySeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) applyDensity(b.dataset.den); });
 applyDensity(LS.get('fx.density','roomy'));
 
-applyTheme(); syncSourceUI(); buildRows(); render(); updateStatus();
+syncSourceUI(); buildRows(); render(); updateStatus();
 loadMid();
 loadBot({live:S.source==='bot'});
 </script>
