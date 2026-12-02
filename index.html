@@ -1364,7 +1364,9 @@ const mq=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
   const t=S.theme==='auto'?(mq.matches?'dark':'light'):S.theme;
   document.documentElement.dataset.theme=t;
-  $$('meta[name="theme-color"]').forEach(m=>{ m.content=t==='dark'?'#000000':'#f5f5f7'; m.removeAttribute('media'); });
+  /* 換上一個新的 theme-color 標籤（而不只是改內容），iPhone 主畫面 App 的狀態列比較會跟著換色 */
+  $$('meta[name="theme-color"]').forEach(m=>m.remove());
+  document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color',content:t==='dark'?'#000000':'#f5f5f7'}));
   $('#themeBtn').innerHTML=ICON[S.theme==='auto'?'auto':S.theme==='dark'?'moon':'sun'];
   $('#themeBtn').title={auto:'外觀：跟隨系統',dark:'外觀：深色',light:'外觀：淺色'}[S.theme];
   if(isOpen('detailWrap')&&D.pts) drawChart($('#dChart'),D.pts);
