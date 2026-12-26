@@ -632,12 +632,9 @@ function fmtAmount(v,code){
 const pct = (x,d=2)=>isFinite(x)?`${x>=0?'+':''}${(x*100).toFixed(d)}%`:'—';
 
 async function fetchT(url,ms=7000,opts={}){
-  const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
-  try{
-    const r=await fetch(url,{cache:'no-store',...opts,signal:c.signal});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r;
-  }finally{ clearTimeout(t); }
+  const r=await fetch(url,{cache:'no-store',...opts,signal:AbortSignal.timeout(ms)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r;
 }
 async function pool(items,n,fn){
   const out=new Array(items.length); let i=0;
@@ -1083,7 +1080,7 @@ function saveHist(){
   LS.set('fx.hist',HIST.mem); HIST.dirty=false;
 }
 async function getMidSeries(x,base,days){
-  const end=S.mid.date||isoLocal(new Date()), step=days>45?3:1, dates=[];
+  const end=S.mid.date||isoLocal(new Date()), step=days>45&&!(await repoMidHist())?3:1, dates=[];
   for(let k=days;k>=1;k-=step) dates.push(addDays(end,-k));
   const rs=await pool(dates,6,midOn); saveHist();
   const xl=x.toLowerCase(), bl=base.toLowerCase(), pts=[];
@@ -1256,7 +1253,7 @@ $('#detailWrap').addEventListener('click',e=>{
   if(r){ D.range=+r.dataset.r; syncDetailCtrls(); loadChart(); return; }
   const s=e.target.closest('#dSeries button');
   if(s && !s.disabled){ D.series=s.dataset.s; syncDetailCtrls(); loadChart(); return; }
-  if(e.target.closest('.retry')) loadChart();
+  if(e.target.closest('.retry')){ HIST.repoP=BOTH.repoP=null; loadChart(); }
 });
 async function loadChart(){
   const tok=++D.token, box=$('#dChart'), st=$('#dStats');
